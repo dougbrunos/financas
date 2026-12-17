@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Finanças">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Finanças</title>
+<link rel="stylesheet" href="vendor/framework7-bundle.min.css">
+<link rel="stylesheet" href="vendor/framework7-icons.css">
+<style>
+:root{--f7-theme-color:#3ddc97;--f7-theme-color-rgb:61,220,151;--f7-theme-color-shade:#22c47f;--f7-theme-color-tint:#5fe6ad;--mut:#8e8e93;--line:#ffffff1a}
+[hidden]{display:none!important}
+small{color:var(--mut)}
+.num,.big,.tot,.big2{font-variant-numeric:tabular-nums}
+.exp{color:#ff7a7a}.inc{color:#3ddc97}
+
+/* hero */
+.hero{background:linear-gradient(145deg,#1b4a3d,#1c1c1e 75%);border:1px solid #ffffff12}
+.big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.1;margin:6px 0 14px}
+.cts{font-size:.55em;color:var(--mut);font-weight:600}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:12px;border-top:1px solid #ffffff14}
+.split b{display:block;font-size:18px}
+
+/* grids e listas */
+.mn{display:flex;justify-content:space-between;align-items:center}
+.mn .button{width:36px}
+.mn b::first-letter{text-transform:uppercase}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--f7-card-bg-color,#1c1c1e);border-radius:14px;padding:14px}
+.stat b{display:block;font-size:20px;margin-top:2px}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:19px;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}
+.list .item-footer{color:var(--mut)}
+.catin{flex-direction:column;align-items:stretch!important;justify-content:center}
+.catin>div:first-child{display:flex;justify-content:space-between}
+.bar{height:5px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--c,#3ddc97)}
+.hd{display:flex;justify-content:space-between;align-items:center}
+.day{text-transform:capitalize}
+.empty{text-align:center;color:var(--mut);padding:24px 0}
+
+/* cartões */
+.cc{background:var(--g);box-shadow:0 10px 30px #0006,inset 0 1px #ffffff22;color:#fff}
+.cc small{color:#ffffffb0}
+.cc .big2{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0 12px}
+.cc .bar{background:#ffffff30}.cc .bar i{background:#fff}
+.cc .link{color:#ffffffb0;font-size:13px}
+.tot{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0 0}
+.bdg{font-style:normal;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:#ffffff14;color:var(--mut)}
+.bdg.w{background:#ffb45422;color:#ffb454}.bdg.r{background:#ff7a7a22;color:#ff7a7a}
+
+/* gráficos */
+.bars{position:relative;height:120px;display:flex;gap:8px;margin-top:16px}
+.bar-col{flex:1;display:flex;align-items:flex-end;padding:0;background:none;border:0;transition:transform .15s}
+.bar-col:active{transform:scale(.94)}
+.bar-col i{display:block;width:100%;border-radius:8px 8px 4px 4px;background:#ffffff1f;height:var(--h);min-height:4px;transition:background .25s}
+.bar-col.on i{background:var(--f7-theme-color)}
+.avg{position:absolute;left:0;right:0;border-top:1.5px dashed #ffffff40;pointer-events:none}
+.avg span{position:absolute;right:0;top:-16px;font-size:10px;color:var(--mut)}
+.bl{display:flex;gap:8px;margin-top:6px}
+.bl span{flex:1;text-align:center;font-size:11px;color:var(--mut);text-transform:capitalize}
+.bl span.on{color:#fff;font-weight:600}
+.ring{position:relative;width:210px;height:210px;margin:4px auto 4px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{transition:stroke-width .25s,opacity .25s;cursor:pointer}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;gap:2px}
+.ring .mid b{font-size:24px;letter-spacing:-.02em}
+.item-content.on{background:#ffffff0d}
+.bdg.g{background:#3ddc9722;color:#3ddc97}
+.dl{margin-top:8px}
+
+/* carrossel de cartões */
+.wallet{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wallet::-webkit-scrollbar{display:none}
+.wallet>*{flex:0 0 84%;scroll-snap-align:center}
+.wallet .cc{border-radius:22px;padding:18px;min-height:170px;display:flex;flex-direction:column;justify-content:space-between;margin:0}
+.wallet .add{border:1.5px dashed #ffffff30;border-radius:22px;background:none;color:var(--mut);display:grid;place-content:center;justify-items:center;gap:4px;font-size:15px}
+.wallet .add span{font-size:32px;color:var(--f7-theme-color)}
+.chipg{width:36px;height:26px;border-radius:6px;background:linear-gradient(135deg,#f6d77a,#b98a2e);box-shadow:inset 0 0 0 1px #0003}
+.dots{display:flex;justify-content:center;gap:6px;margin:6px 0 4px}
+.dots i{width:6px;height:6px;border-radius:3px;background:#ffffff30;transition:all .25s}
+.dots i.on{width:18px;background:var(--f7-theme-color)}
+
+/* movimento */
+.cc,.stat{transition:transform .15s}.cc:active,.stat:active{transform:scale(.98)}
+.fab a{transition:transform .15s}.fab a:active{transform:scale(.9)}
+.in .bar-col i{animation:grow .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--n)*60ms)}
+.in .ring svg,.rin .ring svg{animation:sweep .9s cubic-bezier(.2,.8,.2,1) both}
+.in .list li,.in .card{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.in .list li:nth-child(2){animation-delay:.05s}.in .list li:nth-child(3){animation-delay:.1s}
+.in .list li:nth-child(4){animation-delay:.15s}.in .list li:nth-child(n+5){animation-delay:.2s}
+@keyframes grow{from{height:4px}}
+@keyframes sweep{from{transform:rotate(-230deg);opacity:0}to{transform:rotate(-90deg);opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* formulário */
+.amt{display:flex;align-items:baseline;justify-content:center;gap:8px;padding:4px 0 8px}
+.amt span{font-size:22px;color:var(--mut)}
+.amt input{border:0;background:none;font:inherit;color:inherit;font-size:48px;font-weight:700;letter-spacing:-.03em;width:62%;padding:0;text-align:center;font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 16px 8px}
+.chips label{flex:none;display:grid;justify-items:center;gap:2px;min-width:76px;padding:10px 6px;border-radius:16px;background:var(--f7-card-bg-color,#1c1c1e);border:1.5px solid transparent;font-size:12px;color:var(--mut)}
+.chips label span{font-size:22px}
+.chips input{display:none}
+.chips label:has(input:checked){border-color:var(--c);color:#fff;background:color-mix(in srgb,var(--c) 16%,#1c1c1e)}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="views tabs safe-areas" id="views"></div>
+
+  <div class="popup" id="d1" data-swipe-to-close="to-bottom"><div class="view"><div class="page">
+    <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
+      <div class="left"><a href="#" class="link popup-close">Cancelar</a></div>
+      <div class="title">Novo lançamento</div>
+      <div class="right"><a href="#" class="link" data-a="save1" style="font-weight:600">Salvar</a></div>
+    </div></div>
+    <div class="page-content"><form id="f">
+      <input type="hidden" name="type" value="exp">
+      <div class="block"><div class="segmented segmented-strong" id="seg">
+        <button type="button" class="button button-active" data-a="seg" data-v="exp">Gasto</button>
+        <button type="button" class="button" data-a="seg" data-v="inc">Receita</button>
+        <button type="button" class="button" data-a="seg" data-v="pay">Pagar fatura</button>
+        <span class="segmented-highlight"></span>
+      </div></div>
+      <div class="amt"><span>R$</span><input name="amt" inputmode="decimal" placeholder="0,00" required autocomplete="off"></div>
+      <div class="chips" id="l-cat"></div>
+      <div class="list list-strong inset list-dividers-ios"><ul>
+        <li class="item-content item-input" id="l-desc"><div class="item-inner"><div class="item-title item-label">Descrição</div><div class="item-input-wrap"><input type="text" name="desc" autocomplete="off" placeholder="Opcional"></div></div></li>
+        <li class="item-content item-input"><div class="item-inner"><div class="item-title item-label" id="t-src"></div><div class="item-input-wrap input-dropdown-wrap"><select name="src"></select></div></div></li>
+        <li class="item-content item-input" id="l-card"><div class="item-inner"><div class="item-title item-label">Fatura do cartão</div><div class="item-input-wrap input-dropdown-wrap"><select name="card"></select></div></div></li>
+        <li class="item-content item-input"><div class="item-inner"><div class="item-title item-label">Data</div><div class="item-input-wrap"><input name="date" type="date" required></div></div></li>
+        <li class="item-content item-input" id="l-n"><div class="item-inner"><div class="item-title item-label">Parcelas</div><div class="item-input-wrap"><input name="n" type="number" min="1" max="48" value="1" inputmode="numeric"></div></div></li>
+      </ul></div>
+      <button type="submit" hidden></button>
+    </form></div>
+  </div></div></div>
+
+  <div class="popup" id="d2" data-swipe-to-close="to-bottom"><div class="view"><div class="page">
+    <div class="navbar"><div class="navbar-bg"></div><div class="navbar-inner">
+      <div class="left"><a href="#" class="link popup-close">Cancelar</a></div>
+      <div class="title" id="t-d2"></div>
+      <div class="right"><a href="#" class="link" data-a="save2" style="font-weight:600">Salvar</a></div>
+    </div></div>
+    <div class="page-content"><form id="g">
+      <div class="list list-strong inset list-dividers-ios"><ul>
+        <li class="item-content item-input"><div class="item-inner"><div class="item-title item-label">Nome</div><div class="item-input-wrap"><input type="text" name="name" required autocomplete="off"></div></div></li>
+        <li class="item-content item-input"><div class="item-inner"><div class="item-title item-label" id="t-val"></div><div class="item-input-wrap"><input type="text" name="val" inputmode="decimal" placeholder="0,00" autocomplete="off"></div></div></li>
+        <li class="item-content item-input" id="l-cl"><div class="item-inner"><div class="item-title item-label">Dia do fechamento</div><div class="item-input-wrap"><input name="closing" type="number" min="1" max="31" inputmode="numeric"></div></div></li>
+        <li class="item-content item-input" id="l-du"><div class="item-inner"><div class="item-title item-label">Dia do vencimento</div><div class="item-input-wrap"><input name="due" type="number" min="1" max="31" inputmode="numeric"></div></div></li>
+      </ul></div>
+      <button type="submit" hidden></button>
+    </form></div>
+  </div></div></div>
+</div>
+<input type="file" id="imp" accept="application/json" hidden>
+<script src="vendor/framework7-bundle.min.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
